@@ -1,0 +1,496 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>33VictorRodrigues33</title>
+  <meta name="theme-color" content="#000000" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="33VictorRodrigues33" />
+  <link rel="manifest" href="manifest.json" />
+  <link rel="icon" type="image/png" href="icon.png" />
+  <link rel="apple-touch-icon" href="icon.png" />
+  <style>
+    :root {
+      --bg: #000000;
+      --card: #0a0a0f;
+      --border: #1e1e2e;
+      --blue: #00d4ff;
+      --blue-glow: rgba(0, 212, 255, 0.35);
+      --pink: #ff2e97;
+      --pink-glow: rgba(255, 46, 151, 0.35);
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+    body {
+      background-color: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      min-height: 100vh;
+      padding: 16px;
+      padding-bottom: 90px;
+    }
+
+    header {
+      text-align: center;
+      margin-bottom: 14px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    header h1 {
+      font-size: 1.55rem;
+      letter-spacing: 1px;
+      background: linear-gradient(90deg, var(--blue), var(--pink));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      font-weight: 800;
+    }
+
+    header p { font-size: 0.78rem; color: var(--muted); margin-top: 4px; }
+
+    .status-badge {
+      display: inline-block;
+      margin-top: 6px;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 0.7rem;
+      font-weight: 700;
+      background: rgba(0, 212, 255, 0.1);
+      border: 1px solid var(--blue);
+      color: var(--blue);
+    }
+
+    .canvas-wrap {
+      background: #050508;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      overflow: hidden;
+      margin-bottom: 14px;
+      box-shadow: 0 0 20px rgba(0, 212, 255, 0.08);
+    }
+
+    canvas { display: block; width: 100%; height: 110px; }
+
+    .master-panel {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px 14px;
+      margin-bottom: 14px;
+    }
+
+    .master-bar { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 12px; }
+
+    .btn {
+      flex: 1;
+      min-width: 120px;
+      padding: 12px 16px;
+      border-radius: 12px;
+      border: none;
+      font-weight: 700;
+      font-size: 0.92rem;
+      cursor: pointer;
+      color: #fff;
+      transition: transform 0.1s ease;
+    }
+
+    .btn:active { transform: scale(0.96); }
+    .btn-blue { background: linear-gradient(135deg, #0077ff, var(--blue)); box-shadow: 0 0 14px var(--blue-glow); }
+    .btn-pink { background: linear-gradient(135deg, #c2185b, var(--pink)); box-shadow: 0 0 14px var(--pink-glow); }
+
+    .btn-outline {
+      background: transparent;
+      border: 1px solid var(--blue);
+      color: var(--blue);
+      padding: 6px 10px;
+      font-size: 0.78rem;
+      border-radius: 8px;
+      cursor: pointer;
+      font-weight: 600;
+    }
+
+    .btn-danger {
+      background: transparent;
+      border: 1px solid var(--pink);
+      color: var(--pink);
+      padding: 6px 10px;
+      font-size: 0.78rem;
+      border-radius: 8px;
+      cursor: pointer;
+      font-weight: 600;
+    }
+
+    .presets { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 8px; margin-bottom: 12px; }
+
+    .preset-chip {
+      white-space: nowrap;
+      padding: 7px 12px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: #0d0d14;
+      color: var(--blue);
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .generators { display: flex; flex-direction: column; gap: 14px; }
+
+    .gen-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 14px;
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.7);
+    }
+
+    .gen-card.active {
+      border-color: var(--blue);
+      box-shadow: 0 0 18px rgba(0, 212, 255, 0.14);
+    }
+
+    .gen-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+    .gen-title { font-weight: 700; font-size: 0.95rem; color: var(--blue); }
+    .gen-actions { display: flex; gap: 8px; }
+
+    .row { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 10px; }
+    .row label { font-size: 0.78rem; color: var(--muted); min-width: 78px; }
+
+    input[type="number"], select {
+      background: #000;
+      border: 1px solid var(--border);
+      color: #fff;
+      padding: 8px 10px;
+      border-radius: 8px;
+      font-size: 0.95rem;
+      width: 100%;
+    }
+
+    input[type="range"] { flex: 1; accent-color: var(--pink); height: 6px; }
+    .val-badge { min-width: 52px; text-align: right; font-size: 0.8rem; font-weight: 700; color: var(--pink); }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>33VictorRodrigues33</h1>
+    <p>Motor AudioWorklet 64-bit • Precisão Vibratória</p>
+    <div id="engine-status" class="status-badge">Motor em espera — toque em Tocar</div>
+  </header>
+
+  <div class="canvas-wrap">
+    <canvas id="scope"></canvas>
+  </div>
+
+  <div class="master-panel">
+    <div class="row" style="margin-bottom: 0;">
+      <label>Master Vol</label>
+      <input type="range" id="master-vol" min="0" max="1" step="0.01" value="0.85" oninput="updateMaster()" />
+      <span class="val-badge" id="master-vol-val">85%</span>
+    </div>
+  </div>
+
+  <div class="master-bar">
+    <button class="btn btn-blue" onclick="addGenerator()">+ Adicionar Gerador</button>
+    <button class="btn btn-pink" onclick="toggleAll()">Ligar / Parar Todos</button>
+  </div>
+
+  <div class="presets">
+    <button class="preset-chip" onclick="addGenerator(174)">174 Hz</button>
+    <button class="preset-chip" onclick="addGenerator(285)">285 Hz</button>
+    <button class="preset-chip" onclick="addGenerator(396)">396 Hz</button>
+    <button class="preset-chip" onclick="addGenerator(432)">432 Hz</button>
+    <button class="preset-chip" onclick="addGenerator(528)">528 Hz</button>
+    <button class="preset-chip" onclick="addGenerator(639)">639 Hz</button>
+    <button class="preset-chip" onclick="addGenerator(741)">741 Hz</button>
+    <button class="preset-chip" onclick="addGenerator(852)">852 Hz</button>
+    <button class="preset-chip" onclick="addGenerator(963)">963 Hz</button>
+  </div>
+
+  <div id="generators" class="generators"></div>
+
+  <script>
+    let audioCtx = null;
+    let workletReady = false;
+    let masterGain = null;
+    let compressor = null;
+    let dcBlocker = null;
+    let analyser = null;
+    let genCounter = 0;
+    const gens = new Map();
+
+    async function initAudio() {
+      if (!audioCtx) {
+        const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+        audioCtx = new AudioContextClass({ latencyHint: "playback" });
+
+        dcBlocker = audioCtx.createBiquadFilter();
+        dcBlocker.type = "highpass";
+        dcBlocker.frequency.value = 10;
+
+        masterGain = audioCtx.createGain();
+        masterGain.gain.value = parseFloat(document.getElementById("master-vol").value);
+
+        compressor = audioCtx.createDynamicsCompressor();
+        compressor.threshold.value = -3;
+        compressor.knee.value = 8;
+        compressor.ratio.value = 6;
+        compressor.attack.value = 0.002;
+        compressor.release.value = 0.12;
+
+        analyser = audioCtx.createAnalyser();
+        analyser.fftSize = 2048;
+
+        dcBlocker.connect(masterGain);
+        masterGain.connect(compressor);
+        compressor.connect(analyser);
+        analyser.connect(audioCtx.destination);
+
+        if (audioCtx.audioWorklet) {
+          try {
+            await audioCtx.audioWorklet.addModule("engine-worklet.js");
+            workletReady = true;
+            document.getElementById("engine-status").textContent =
+              `Ativo: AudioWorklet 64-bit @ ${(audioCtx.sampleRate / 1000).toFixed(1)} kHz`;
+          } catch (e) {
+            workletReady = false;
+            document.getElementById("engine-status").textContent =
+              `Ativo: WebAudio Fallback @ ${(audioCtx.sampleRate / 1000).toFixed(1)} kHz`;
+          }
+        }
+        drawScope();
+      }
+      if (audioCtx.state === "suspended") await audioCtx.resume();
+    }
+
+    function updateMaster() {
+      const val = parseFloat(document.getElementById("master-vol").value);
+      document.getElementById("master-vol-val").textContent = `${Math.round(val * 100)}%`;
+      if (masterGain && audioCtx) {
+        masterGain.gain.setTargetAtTime(val, audioCtx.currentTime, 0.02);
+      }
+    }
+
+    function drawScope() {
+      const canvas = document.getElementById("scope");
+      const ctx = canvas.getContext("2d");
+      canvas.width = canvas.clientWidth * window.devicePixelRatio;
+      canvas.height = canvas.clientHeight * window.devicePixelRatio;
+      const data = new Uint8Array(analyser.frequencyBinCount);
+
+      function render() {
+        requestAnimationFrame(render);
+        analyser.getByteTimeDomainData(data);
+        ctx.fillStyle = "#050508";
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+        const grad = ctx.createLinearGradient(0, 0, canvas.width, 0);
+        grad.addColorStop(0, "#00d4ff");
+        grad.addColorStop(1, "#ff2e97");
+        ctx.lineWidth = 2.5 * window.devicePixelRatio;
+        ctx.strokeStyle = grad;
+        ctx.beginPath();
+
+        const slice = canvas.width / data.length;
+        let x = 0;
+        for (let i = 0; i < data.length; i++) {
+          const v = data[i] / 128.0;
+          const y = (v * canvas.height) / 2;
+          if (i === 0) ctx.moveTo(x, y);
+          else ctx.lineTo(x, y);
+          x += slice;
+        }
+        ctx.lineTo(canvas.width, canvas.height / 2);
+        ctx.stroke();
+      }
+      render();
+    }
+
+    function waveToIndex(wave) {
+      if (wave === "sine") return 0;
+      if (wave === "triangle") return 1;
+      if (wave === "square") return 2;
+      return 3;
+    }
+
+    function addGenerator(defaultFreq = 432) {
+      genCounter++;
+      const id = genCounter;
+      const container = document.getElementById("generators");
+      const card = document.createElement("div");
+      card.className = "gen-card";
+      card.id = `gen-${id}`;
+
+      card.innerHTML = `
+        <div class="gen-header">
+          <span class="gen-title">Gerador #${id}</span>
+          <div class="gen-actions">
+            <button class="btn-outline" id="btn-play-${id}" onclick="toggleGen(${id})">Tocar</button>
+            <button class="btn-danger" onclick="removeGen(${id})">Remover</button>
+          </div>
+        </div>
+        <div class="row">
+          <label>Freq (Hz)</label>
+          <input type="number" id="freq-${id}" value="${defaultFreq}" min="0.01" max="24000" step="0.001" oninput="updateGen(${id})" />
+        </div>
+        <div class="row">
+          <label>Onda</label>
+          <select id="wave-${id}" onchange="updateGen(${id})">
+            <option value="sine">Senoidal Pura (Sine)</option>
+            <option value="triangle">Triangular (Triangle)</option>
+            <option value="square">Quadrada Suavizada (Square)</option>
+            <option value="sawtooth">Dente de Serra (Sawtooth)</option>
+          </select>
+        </div>
+        <div class="row">
+          <label>Volume</label>
+          <input type="range" id="vol-${id}" min="0" max="1" step="0.01" value="0.5" oninput="updateGen(${id})" />
+          <span class="val-badge" id="vol-val-${id}">50%</span>
+        </div>
+        <div class="row">
+          <label>Lado L / R</label>
+          <input type="range" id="pan-${id}" min="-1" max="1" step="0.01" value="0" oninput="updateGen(${id})" />
+          <span class="val-badge" id="pan-val-${id}">C</span>
+        </div>
+        <div class="row" style="justify-content: flex-end; margin-bottom: 0;">
+          <button class="btn-outline" onclick="centerPan(${id})">Centralizar Som (L/R)</button>
+        </div>
+      `;
+
+      container.appendChild(card);
+      gens.set(id, { playing: false, node: null, osc: null, gain: null, panner: null });
+    }
+
+    async function toggleGen(id) {
+      await initAudio();
+      const state = gens.get(id);
+      const card = document.getElementById(`gen-${id}`);
+      const btn = document.getElementById(`btn-play-${id}`);
+
+      if (!state.playing) {
+        const freq = parseFloat(document.getElementById(`freq-${id}`).value) || 432;
+        const wave = document.getElementById(`wave-${id}`).value;
+        const vol = parseFloat(document.getElementById(`vol-${id}`).value);
+        const pan = parseFloat(document.getElementById(`pan-${id}`).value);
+
+        if (workletReady) {
+          const node = new AudioWorkletNode(audioCtx, "ultra-precision-osc", {
+            outputChannelCount: [2]
+          });
+          const now = audioCtx.currentTime;
+          node.parameters.get("frequency").setValueAtTime(freq, now);
+          node.parameters.get("waveform").setValueAtTime(waveToIndex(wave), now);
+          node.parameters.get("pan").setValueAtTime(pan, now);
+          node.parameters.get("gain").setValueAtTime(0.0001, now);
+          node.parameters.get("gain").linearRampToValueAtTime(vol, now + 0.04);
+          node.connect(dcBlocker);
+          state.node = node;
+        } else {
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          const panner = audioCtx.createStereoPanner();
+          osc.type = wave;
+          osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+          gain.gain.setValueAtTime(0.0001, audioCtx.currentTime);
+          gain.gain.linearRampToValueAtTime(vol, audioCtx.currentTime + 0.04);
+          panner.pan.setValueAtTime(pan, audioCtx.currentTime);
+          osc.connect(gain);
+          gain.connect(panner);
+          panner.connect(dcBlocker);
+          osc.start();
+          state.osc = osc;
+          state.gain = gain;
+          state.panner = panner;
+        }
+
+        state.playing = true;
+        btn.textContent = "Parar";
+        card.classList.add("active");
+      } else {
+        const now = audioCtx.currentTime;
+        if (state.node) {
+          const g = state.node.parameters.get("gain");
+          g.cancelScheduledValues(now);
+          g.setValueAtTime(g.value, now);
+          g.linearRampToValueAtTime(0.0001, now + 0.04);
+          const ref = state.node;
+          setTimeout(() => { try { ref.disconnect(); } catch (e) {} }, 60);
+          state.node = null;
+        } else if (state.osc) {
+          state.gain.gain.cancelScheduledValues(now);
+          state.gain.gain.setValueAtTime(state.gain.gain.value, now);
+          state.gain.gain.linearRampToValueAtTime(0.0001, now + 0.04);
+          const ref = state.osc;
+          setTimeout(() => { try { ref.stop(); ref.disconnect(); } catch (e) {} }, 60);
+          state.osc = null;
+        }
+
+        state.playing = false;
+        btn.textContent = "Tocar";
+        card.classList.remove("active");
+      }
+    }
+
+    function updateGen(id) {
+      const freq = parseFloat(document.getElementById(`freq-${id}`).value) || 0.01;
+      const wave = document.getElementById(`wave-${id}`).value;
+      const vol = parseFloat(document.getElementById(`vol-${id}`).value);
+      const pan = parseFloat(document.getElementById(`pan-${id}`).value);
+
+      document.getElementById(`vol-val-${id}`).textContent = `${Math.round(vol * 100)}%`;
+      document.getElementById(`pan-val-${id}`).textContent =
+        Math.abs(pan) < 0.03 ? "C" : pan < 0 ? `L ${Math.round(Math.abs(pan) * 100)}` : `R ${Math.round(pan * 100)}`;
+
+      const state = gens.get(id);
+      if (state && state.playing && audioCtx) {
+        const now = audioCtx.currentTime;
+        if (state.node) {
+          state.node.parameters.get("frequency").setTargetAtTime(freq, now, 0.015);
+          state.node.parameters.get("waveform").setValueAtTime(waveToIndex(wave), now);
+          state.node.parameters.get("gain").setTargetAtTime(vol, now, 0.015);
+          state.node.parameters.get("pan").setTargetAtTime(pan, now, 0.015);
+        } else if (state.osc) {
+          state.osc.frequency.setTargetAtTime(freq, now, 0.015);
+          state.osc.type = wave;
+          state.gain.gain.setTargetAtTime(vol, now, 0.015);
+          state.panner.pan.setTargetAtTime(pan, now, 0.015);
+        }
+      }
+    }
+
+    function centerPan(id) {
+      document.getElementById(`pan-${id}`).value = 0;
+      updateGen(id);
+    }
+
+    function removeGen(id) {
+      const state = gens.get(id);
+      if (state && state.playing) toggleGen(id);
+      gens.delete(id);
+      const card = document.getElementById(`gen-${id}`);
+      if (card) card.remove();
+    }
+
+    function toggleAll() {
+      let anyPlaying = false;
+      gens.forEach((s) => { if (s.playing) anyPlaying = true; });
+      gens.forEach((_, id) => {
+        const s = gens.get(id);
+        if (anyPlaying && s.playing) toggleGen(id);
+        else if (!anyPlaying && !s.playing) toggleGen(id);
+      });
+    }
+
+    addGenerator(432);
+    addGenerator(528);
+
+    if ("serviceWorker" in navigator) {
+      navigator.serviceWorker.register("sw.js").catch(() => {});
+    }
+  </script>
+</body>
+</html>
